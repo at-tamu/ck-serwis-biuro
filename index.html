@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wirtualne Biuro CK Serwis — Księgowość i Integracja InsERT Subiekt</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter + Caveat (pismo odręczne na skanach) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F4F7FA;
+      color: #0B2545;
+    }
+    .font-handwriting {
+      font-family: 'Caveat', cursive;
+      color: #133C70; /* Niebieski długopis CK Serwis */
+      letter-spacing: 0.02em;
+    }
+    /* Subtelny efekt skanowanego papieru */
+    .scanned-paper {
+      background: linear-gradient(135deg, #ffffff 0%, #f9fafb 60%, #edf2f7 100%);
+      box-shadow: 0 20px 35px -10px rgba(11, 37, 69, 0.22), 0 4px 12px rgba(11, 37, 69, 0.08);
+      border: 1px solid #cbd5e1;
+      transform-origin: center center;
+      transition: transform 0.25s ease;
+    }
+    /* Pasek skanera */
+    @keyframes scanLine {
+      0% { top: 0%; }
+      50% { top: 96%; }
+      100% { top: 0%; }
+    }
+    .scan-line {
+      animation: scanLine 2s ease-in-out infinite;
+    }
+    /* Własny scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #edf2f7; }
+    ::-webkit-scrollbar-thumb { background: #b8c7d9; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #7f9bb8; }
+    /* Tooltip dla wąskiego paska zakładek */
+    .sidebar-btn .tooltip {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-6px);
+      transition: all 0.15s ease;
+    }
+    .sidebar-btn:hover .tooltip {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  </style>
+</head>
+<body class="h-screen w-full overflow-hidden flex flex-row antialiased select-none md:select-auto">
+
+  <!-- LEWY WĄSKI PASEK ZAKŁADEK (styl Chrome / CK Serwis #0B2545) -->
+  <aside class="w-[68px] shrink-0 bg-[#0B2545] text-slate-300 flex flex-col items-center py-4 justify-between z-40 shadow-xl">
+    <div class="flex flex-col items-center gap-3 w-full">
+      <!-- Logo CK Serwis -->
+      <div class="w-10 h-10 rounded-xl bg-[#0088CC] text-white flex items-center justify-center shadow-lg shadow-[#0088CC]/30 mb-3 font-bold text-sm tracking-tight" title="Wirtualne Biuro CK Serwis">
+        CK
+      </div>
+
+      <!-- Zakładka: Księgowość -->
+      <button data-tab="ksiegowosc" onclick="switchTab('ksiegowosc')" class="sidebar-btn relative w-12 h-12 rounded-xl flex items-center justify-center transition-all bg-[#0088CC]/20 text-[#00A8E8] border border-[#00A8E8]/40">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <span class="tooltip absolute left-14 bg-[#0B2545] text-white text-xs font-medium px-2.5 py-1.5 rounded-lg whitespace-nowrap shadow-lg border border-[#133C70]">Księgowość</span>
+      </button>
+
+      <!-- Zakładka: Analityka biznesowa -->
+      <button data-tab="analityka" onclick="switchTab('analityka')" class="sidebar-btn relative w-12 h-12 rounded-xl flex items-center justify-center transition-all text-slate-400 hover:bg-[#133C70] hover:text-white border border-transparent">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span class="tooltip absolute left-14 bg-[#0B2545] text-white text-xs font-medium px-2.5 py-1.5 rounded-lg whitespace-nowrap shadow-lg border border-[#133C70]">Analityka biznesowa</span>
+      </button>
+    </div>
+
+    <!-- Dół paska: Ustawienia -->
+    <div class="flex flex-col items-center gap-2 w-full">
+      <button data-tab="ustawienia" onclick="switchTab('ustawienia')" class="sidebar-btn relative w-12 h-12 rounded-xl flex items-center justify-center transition-all text-slate-400 hover:bg-[#133C70] hover:text-white border border-transparent">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span class="tooltip absolute left-14 bg-[#0B2545] text-white text-xs font-medium px-2.5 py-1.5 rounded-lg whitespace-nowrap shadow-lg border border-[#133C70]">Ustawienia</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- GŁÓWNY OBSZAR ROBOCZY -->
+  <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+
+    <!-- Górny pasek nagłówka -->
+    <header class="h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <h1 class="text-base sm:text-lg font-bold text-[#0B2545] truncate">Wirtualne Biuro CK Serwis</h1>
+        <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#0088CC]/10 text-[#0088CC] border border-[#0088CC]/25" id="header-badge">
+          Księgowość
+        </span>
+      </div>
+      <div class="flex items-center gap-3 text-xs sm:text-sm">
+        <div class="hidden md:flex items-center gap-2 text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="subiekt-status-label">Subiekt nexo PRO: Połączono</span>
+        </div>
+        <div class="w-8 h-8 rounded-full bg-[#133C70] text-white font-semibold flex items-center justify-center text-xs shadow-sm" title="CK Serwis">CK</div>
+      </div>
+    </header>
+
+    <!-- Kontener zakładek -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6">
+
+      <!-- ========================================================= -->
+      <!-- ZAKŁADKA 1: KSIĘGOWOŚĆ                                    -->
+      <!-- ========================================================= -->
+      <section id="tab-ksiegowosc" class="max-w-7xl mx-auto space-y-6">
+
+        <!-- Pasek postępu (Wizard 4 kroki) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button onclick="goToStep(1)" id="step-indicator-1" class="step-pill flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all bg-[#0088CC]/10 border-[#0088CC]/40 text-[#0B2545]">
+              <span class="w-7 h-7 rounded-full bg-[#0088CC] text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold truncate">Import / Skan</div>
+                <div class="text-[11px] text-slate-500 truncate">Skaner lub plik</div>
+              </div>
+            </button>
+            <button onclick="canJumpToStep(2) && goToStep(2)" id="step-indicator-2" class="step-pill flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all bg-white border-slate-200 text-slate-500">
+              <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold truncate">QR i OCR</div>
+                <div class="text-[11px] text-slate-400 truncate">Weryfikacja 50/50</div>
+              </div>
+            </button>
+            <button onclick="canJumpToStep(3) && goToStep(3)" id="step-indicator-3" class="step-pill flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all bg-white border-slate-200 text-slate-500">
+              <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold truncate">Wycena (FZ)</div>
+                <div class="text-[11px] text-slate-400 truncate">Koszty z Subiekta</div>
+              </div>
+            </button>
+            <button onclick="canJumpToStep(4) && goToStep(4)" id="step-indicator-4" class="step-pill flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all bg-white border-slate-200 text-slate-500">
+              <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">4</span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold truncate">Wysyłka (FS)</div>
+                <div class="text-[11px] text-slate-400 truncate">API InsERT Subiekt</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- KROK 1: IMPORT I SKANOWANIE -->
+        <div id="step-1" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Akcja 1: Skaner USB / Sieć -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between hover:border-[#0088CC] transition-colors">
+              <div>
+                <div class="w-12 h-12 rounded-xl bg-[#0088CC]/10 text-[#0088CC] flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                  </svg>
+                </div>
+                <h2 class="text-lg font-bold text-[#0B2545]">Skanuj bezpośrednio z urządzenia</h2>
+                <p class="text-sm text-slate-500 mt-1">
+                  Połącz się ze skanerem USB lub sieciowym w biurze CK Serwis. Zeskanowany protokół trafi automatycznie do rozpoznania kodu QR oraz odczytu pisma odręcznego OCR.
+                </p>
+              </div>
+              <button onclick="openScannerModal()" class="mt-6 w-full py-3 px-4 rounded-xl bg-[#0088CC] hover:bg-[#0073AD] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                </svg>
+                Uruchom skaner (USB / Sieć)
+              </button>
+            </div>
+
+            <!-- Akcja 2: Wybór z katalogu / wgranie pliku -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between hover:border-[#133C70] transition-colors">
+              <div>
+                <div class="w-12 h-12 rounded-xl bg-[#133C70]/10 text-[#133C70] flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                  </svg>
+                </div>
+                <h2 class="text-lg font-bold text-[#0B2545]">Wybierz z katalogu / wgraj plik</h2>
+                <p class="text-sm text-slate-500 mt-1">
+                  Wgraj wcześniej zeskanowany protokół (JPG, PNG, PDF) z komputera albo przetestuj aplikację na jednym z 3 gotowych przykładów poniżej.
+                </p>
+              </div>
+              <label class="mt-6 w-full py-3 px-4 rounded-xl bg-[#0B2545] hover:bg-[#133C70] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                Wgraj plik z dysku
+                <input type="file" accept="image/*,.pdf" class="hidden" onchange="handleFileUpload(event)" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Biblioteka przykładowych skanów -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold text-[#0B2545]">Biblioteka przykładowych skanów protokołów</h3>
+                <p class="text-xs text-slate-500">Kliknij dowolny protokół, aby natychmiast przejść do rozpoznania QR i OCR.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Serwis -->
+              <button onclick="selectSampleProtocol('SRV')" class="text-left p-4 rounded-xl border border-slate-200 hover:border-[#0088CC] hover:bg-[#0088CC]/5 transition-all group">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0088CC]/15 text-[#0088CC]">SERWIS</span>
+                  <span class="text-[11px] font-mono text-slate-400">QR: SRV-2026-084</span>
+                </div>
+                <div class="font-semibold text-sm text-[#0B2545] group-hover:text-[#0088CC]">Przegląd i czyszczenie klimatyzacji</div>
+                <div class="text-xs text-slate-500 mt-1">Klient indywidualny • Jan Kowalski</div>
+              </button>
+              <!-- Instalacja -->
+              <button onclick="selectSampleProtocol('INS')" class="text-left p-4 rounded-xl border border-slate-200 hover:border-[#133C70] hover:bg-[#133C70]/5 transition-all group">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#133C70]/15 text-[#133C70]">INSTALACJA</span>
+                  <span class="text-[11px] font-mono text-slate-400">QR: INS-2026-112</span>
+                </div>
+                <div class="font-semibold text-sm text-[#0B2545] group-hover:text-[#133C70]">Montaż klimatyzatora Split w biurze</div>
+                <div class="text-xs text-slate-500 mt-1">Firma • Biuro Rachunkowe VECTRA Sp. z o.o.</div>
+              </button>
+              <!-- Naprawa -->
+              <button onclick="selectSampleProtocol('NAP')" class="text-left p-4 rounded-xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 transition-all group">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">NAPRAWA</span>
+                  <span class="text-[11px] font-mono text-slate-400">QR: NAP-2026-047</span>
+                </div>
+                <div class="font-semibold text-sm text-[#0B2545] group-hover:text-rose-700">Wymiana czujnika i uzupełnienie R32</div>
+                <div class="text-xs text-slate-500 mt-1">Firma • Restauracja Pod Sosną</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Historia ostatnich dokumentów -->
+          <div id="history-card" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h3 class="text-base font-bold text-[#0B2545] mb-3">Ostatnio wystawione faktury w Subiekcie</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead>
+                  <tr class="text-xs uppercase text-slate-500 border-b border-slate-200">
+                    <th class="py-2.5 pr-4">Nr faktury (FS)</th>
+                    <th class="py-2.5 pr-4">Protokół (QR)</th>
+                    <th class="py-2.5 pr-4">Klient</th>
+                    <th class="py-2.5 pr-4">Typ</th>
+                    <th class="py-2.5 text-right">Kwota Brutto</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody" class="divide-y divide-slate-100">
+                  <!-- Wypełniane z JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- KROK 2: ROZPOZNANIE QR I WERYFIKACJA OCR (50/50) -->
+        <div id="step-2" class="hidden space-y-4">
+          <!-- Pasek wyniku automatycznej klasyfikacji -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                Wykryto kod QR
+              </span>
+              <span id="ocr-badge-type" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#0088CC]/15 text-[#0088CC]">SERWIS</span>
+              <span class="text-xs font-mono text-slate-600">Zlecenie: <strong id="ocr-qr-code">SRV-2026-084</strong></span>
+              <span class="text-xs text-slate-500">Data: <strong id="ocr-date">23.12.2026</strong></span>
+            </div>
+            <button onclick="goToStep(1)" class="text-xs font-medium text-slate-500 hover:text-[#0B2545]">← Zmień dokument</button>
+          </div>
+
+          <!-- Podzielony ekran 50/50 -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <!-- LEWA STRONA: Realistyczny podgląd skanu -->
+            <div class="bg-slate-200/70 rounded-2xl border border-slate-300 p-4 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-[#0B2545] uppercase tracking-wider">Oryginalny skan dokumentu</span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="adjustZoom(-0.1)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-50" title="Pomniejsz">-</button>
+                  <button onclick="adjustZoom(0.1)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-50" title="Powiększ">+</button>
+                  <button onclick="rotateScan()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-50" title="Obróć o 90°">↻ Obróć</button>
+                </div>
+              </div>
+              <div class="overflow-auto rounded-xl p-4 flex justify-center min-h-[480px] bg-slate-300/50">
+                <div id="scanned-paper-container" class="scanned-paper w-full max-w-[460px] p-6 rounded-sm text-slate-800 relative" style="transform: rotate(-1.2deg) scale(1);">
+                  <!-- Zawartość skanu generowana dynamicznie -->
+                </div>
+              </div>
+            </div>
+
+            <!-- PRAWA STRONA: Edytowalny panel OCR -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="text-base font-bold text-[#0B2545]">Odczytany tekst (OCR)</h3>
+                  <p class="text-xs text-slate-500">Zweryfikuj lub popraw dane z pisma odręcznego przed wyceną.</p>
+                </div>
+                <span class="text-[11px] font-medium text-[#0088CC] bg-[#0088CC]/10 px-2 py-1 rounded-md">Pewność OCR: 96%</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Klient (nazwa / imię i nazwisko)</label>
+                  <input id="ocr-client-name" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#0088CC] focus:border-[#0088CC] outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">NIP (opcjonalnie dla firm)</label>
+                  <input id="ocr-client-nip" type="text" placeholder="Brak (osoba fizyczna)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#0088CC] focus:border-[#0088CC] outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Typ protokołu</label>
+                  <select id="ocr-type" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-[#0088CC] outline-none">
+                    <option value="SERWIS">SERWIS</option>
+                    <option value="INSTALACJA">INSTALACJA</option>
+                    <option value="NAPRAWA">NAPRAWA</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Roboczogodziny (rbh)</label>
+                  <input id="ocr-hours" type="number" step="0.5" min="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#0088CC] outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Dojazd (km)</label>
+                  <input id="ocr-km" type="number" step="1" min="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#0088CC] outline-none" />
+                </div>
+              </div>
+
+              <!-- Tabela materiałów -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="block text-xs font-semibold text-slate-700">Zużyte materiały</label>
+                  <button onclick="addOcrMaterialRow()" class="text-xs font-semibold text-[#0088CC] hover:text-[#133C70]">+ Dodaj materiał</button>
+                </div>
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                  <table class="w-full text-sm">
+                    <thead class="bg-slate-50 text-xs text-slate-500">
+                      <tr>
+                        <th class="py-2 px-3 text-left">Nazwa materiału</th>
+                        <th class="py-2 px-2 text-center w-20">Ilość</th>
+                        <th class="py-2 px-2 text-center w-20">Jedn.</th>
+                        <th class="py-2 px-2 w-10"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="ocr-materials-tbody" class="divide-y divide-slate-100">
+                      <!-- Wypełniane dynamicznie -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Uwagi technika</label>
+                <textarea id="ocr-notes" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#0088CC] outline-none"></textarea>
+              </div>
+
+              <button onclick="proceedToPricing()" class="w-full py-3 px-4 rounded-xl bg-[#0088CC] hover:bg-[#0073AD] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition-colors">
+                Zatwierdź odczyt OCR i wyceń z Subiekta
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KROK 3: PORÓWNANIE Z FAKTURAMI KOSZTOWYMI (FZ) I WYCENA -->
+        <div id="step-3" class="hidden space-y-6">
+          <!-- Ekran ładowania API Subiekt -->
+          <div id="subiekt-loading" class="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-sm">
+            <div class="w-12 h-12 border-4 border-[#0088CC]/20 border-t-[#0088CC] rounded-full animate-spin mx-auto mb-4"></div>
+            <h3 class="text-base font-bold text-[#0B2545]">Łączenie z API <span id="loading-subiekt-name">Subiekt nexo PRO</span>...</h3>
+            <p class="text-sm text-slate-500 mt-1">Pobieranie faktur zakupu (FZ) i dopasowywanie cen materiałów...</p>
+          </div>
+
+          <!-- Główna tabela wyceny -->
+          <div id="pricing-content" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 class="text-lg font-bold text-[#0B2545]">Kalkulacja wyceny usługi — CK Serwis</h2>
+                <p class="text-xs text-slate-500">Porównano materiały z fakturami zakupu z Subiekta oraz doliczono stawki z zakładki Ustawienia.</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <label class="text-xs font-medium text-slate-600">Stawka VAT:</label>
+                <select id="pricing-vat" onchange="recalculateTotals()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white font-semibold focus:ring-2 focus:ring-[#0088CC] outline-none">
+                  <option value="8">8% (osoba fizyczna / lokal mieszkalny)</option>
+                  <option value="23">23% (firma / lokal użytkowy)</option>
+                </select>
+                <button onclick="addPricingCustomRow()" class="px-3 py-1.5 rounded-lg border border-[#0088CC]/40 bg-[#0088CC]/10 text-[#0088CC] text-xs font-semibold hover:bg-[#0088CC]/20">+ Pozycja</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
+              <!-- Tabela pozycji -->
+              <div class="xl:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-50 text-xs text-slate-500 uppercase border-b border-slate-200">
+                      <tr>
+                        <th class="py-3 px-4">Pozycja / Materiał</th>
+                        <th class="py-3 px-3">Faktura zakupu (FZ)</th>
+                        <th class="py-3 px-2 text-center w-20">Ilość</th>
+                        <th class="py-3 px-2 text-right w-28">Koszt netto</th>
+                        <th class="py-3 px-2 text-center w-20">Marża %</th>
+                        <th class="py-3 px-3 text-right w-28">Cena sprz. netto</th>
+                        <th class="py-3 px-4 text-right w-28">Wartość netto</th>
+                      </tr>
+                    </thead>
+                    <tbody id="pricing-tbody" class="divide-y divide-slate-100">
+                      <!-- Wypełniane dynamicznie -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Karta podsumowania finansowego -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <h3 class="text-sm font-bold text-[#0B2545] uppercase tracking-wider border-b border-slate-100 pb-2">Podsumowanie</h3>
+                <div class="space-y-2 text-sm">
+                  <div class="flex justify-between text-slate-500">
+                    <span>Koszt zakupu (FZ):</span>
+                    <span id="sum-cost" class="font-medium text-slate-700">0,00 zł</span>
+                  </div>
+                  <div class="flex justify-between text-emerald-700">
+                    <span>Przewidywany zysk:</span>
+                    <span id="sum-profit" class="font-semibold">0,00 zł</span>
+                  </div>
+                  <div class="border-t border-slate-100 pt-2 flex justify-between">
+                    <span class="text-slate-600">Suma Netto:</span>
+                    <span id="sum-net" class="font-bold text-[#0B2545]">0,00 zł</span>
+                  </div>
+                  <div class="flex justify-between text-slate-500">
+                    <span>Podatek VAT (<span id="sum-vat-rate">8</span>%):</span>
+                    <span id="sum-vat" class="font-medium text-slate-700">0,00 zł</span>
+                  </div>
+                  <div class="border-t border-slate-200 pt-3 flex justify-between items-baseline">
+                    <span class="font-bold text-[#0B2545]">Suma Brutto:</span>
+                    <span id="sum-gross" class="text-xl font-bold text-[#0088CC]">0,00 zł</span>
+                  </div>
+                </div>
+
+                <button onclick="sendToSubiekt()" class="w-full py-3 px-4 rounded-xl bg-[#0B2545] hover:bg-[#133C70] text-white font-semibold text-sm shadow-sm transition-colors">
+                  Zatwierdź wycenę i wyślij do Subiekta (Wystaw FS)
+                </button>
+                <button onclick="goToStep(2)" class="w-full py-2 px-4 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium text-xs transition-colors">
+                  ← Wróć do weryfikacji OCR
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KROK 4: WYSYŁKA DO SUBIEKTA I PODSUMOWANIE -->
+        <div id="step-4" class="hidden">
+          <div id="send-loading" class="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-sm">
+            <div class="w-12 h-12 border-4 border-[#0088CC]/20 border-t-[#0088CC] rounded-full animate-spin mx-auto mb-4"></div>
+            <h3 class="text-base font-bold text-[#0B2545]">Wysyłanie faktury sprzedaży (FS) do Subiekta...</h3>
+            <p class="text-sm text-slate-500 mt-1">Autoryzacja klucza API i rejestracja dokumentu w bazie.</p>
+          </div>
+
+          <div id="send-success" class="hidden max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-8 shadow-sm text-center space-y-6">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+              <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div>
+              <h2 class="text-2xl font-bold text-[#0B2545]">Faktura wystawiona w Subiekcie!</h2>
+              <p class="text-sm text-slate-500 mt-1">Dokument CK Serwis został poprawnie zapisany przez API InsERT.</p>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+              <div>
+                <div class="text-xs text-slate-500">Numer faktury</div>
+                <div id="final-fs-number" class="text-base font-bold text-[#0B2545] mt-0.5">FS 108/12/2026</div>
+              </div>
+              <div>
+                <div class="text-xs text-slate-500">Protokół</div>
+                <div id="final-qr-code" class="text-base font-bold text-[#0088CC] mt-0.5">SRV-2026-084</div>
+              </div>
+              <div>
+                <div class="text-xs text-slate-500">Kwota Brutto</div>
+                <div id="final-gross" class="text-base font-bold text-emerald-700 mt-0.5">0,00 zł</div>
+              </div>
+            </div>
+
+            <!-- Rozwijany podgląd JSON API -->
+            <div class="text-left">
+              <button onclick="document.getElementById('api-json-preview').classList.toggle('hidden')" class="text-xs font-semibold text-[#0088CC] hover:underline">
+                Pokaż / ukryj log wymiany JSON z API Subiekta
+              </button>
+              <pre id="api-json-preview" class="hidden mt-2 p-4 rounded-xl bg-[#0B2545] text-[#00A8E8] text-xs overflow-x-auto font-mono leading-relaxed"></pre>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button onclick="showToast('Wygenerowano podgląd PDF faktury (symulacja).')" class="px-4 py-2.5 rounded-xl bg-[#0B2545] hover:bg-[#133C70] text-white text-sm font-semibold">Zapisz / Podgląd PDF</button>
+              <button onclick="goToStep(1)" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold">Wróć do historii dokumentów</button>
+              <button onclick="resetAndNewProtocol()" class="px-4 py-2.5 rounded-xl bg-[#0088CC] hover:bg-[#0073AD] text-white text-sm font-semibold">+ Nowy protokół</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ZAKŁADKA 2: ANALITYKA BIZNESOWA                           -->
+      <!-- ========================================================= -->
+      <section id="tab-analityka" class="hidden max-w-6xl mx-auto space-y-6">
+        <div>
+          <h2 class="text-xl font-bold text-[#0B2545]">Analityka biznesowa — CK Serwis</h2>
+          <p class="text-xs text-slate-500">Podsumowanie przychodów, kosztów zakupu materiałów oraz struktury zleceń.</p>
+        </div>
+
+        <!-- Karty KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">Przychód (Grudzień)</div>
+            <div class="text-2xl font-bold text-[#0B2545] mt-1">48 620 zł</div>
+            <div class="text-xs font-semibold text-emerald-600 mt-1">+14,2% vs listopad</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">Koszty materiałów (FZ)</div>
+            <div class="text-2xl font-bold text-[#133C70] mt-1">21 340 zł</div>
+            <div class="text-xs text-slate-500 mt-1">Średnia marża: 26%</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">Wykonane zlecenia</div>
+            <div class="text-2xl font-bold text-[#0088CC] mt-1">37</div>
+            <div class="text-xs text-slate-500 mt-1">19 serwisów • 11 montaży • 7 napraw</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">Zysk netto (szac.)</div>
+            <div class="text-2xl font-bold text-emerald-700 mt-1">27 280 zł</div>
+            <div class="text-xs text-slate-500 mt-1">Rentowność: 56,1%</div>
+          </div>
+        </div>
+
+        <!-- Proste wykresy słupkowe -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-[#0B2545]">Przychód wg rodzaju usługi</h3>
+            <div class="space-y-3 text-xs">
+              <div>
+                <div class="flex justify-between mb-1"><span class="font-medium">Instalacje (Split / Multi-split)</span><span class="font-bold">28 400 zł (58%)</span></div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-[#133C70] rounded-full" style="width: 58%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="font-medium">Serwis i przeglądy</span><span class="font-bold">13 120 zł (27%)</span></div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-[#0088CC] rounded-full" style="width: 27%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="font-medium">Naprawy awaryjne</span><span class="font-bold">7 100 zł (15%)</span></div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-rose-500 rounded-full" style="width: 15%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+            <h3 class="text-sm font-bold text-[#0B2545] mb-3">Dynamika przychodów (Q4 2026)</h3>
+            <div class="flex items-end justify-around h-40 gap-4 border-b border-slate-200 pb-2 px-4">
+              <div class="flex flex-col items-center gap-1 w-full">
+                <div class="w-full max-w-[56px] bg-[#0088CC]/50 rounded-t-lg" style="height: 85px"></div>
+                <span class="text-xs font-medium text-slate-600">Paź</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 w-full">
+                <div class="w-full max-w-[56px] bg-[#0088CC]/75 rounded-t-lg" style="height: 108px"></div>
+                <span class="text-xs font-medium text-slate-600">Lis</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 w-full">
+                <div class="w-full max-w-[56px] bg-[#0B2545] rounded-t-lg" style="height: 132px"></div>
+                <span class="text-xs font-bold text-[#0B2545]">Gru</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ZAKŁADKA 3: USTAWIENIA                                    -->
+      <!-- ========================================================= -->
+      <section id="tab-ustawienia" class="hidden max-w-3xl mx-auto space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-[#0B2545]">Stałe do wyceny usług</h2>
+            <p class="text-xs text-slate-500">Zmiany w tym miejscu automatycznie wpływają na wyliczenia w zakładce Księgowość.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Roboczogodzina (zł netto)</label>
+              <input id="cfg-hour-rate" type="number" step="5" value="180" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#0088CC] outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Dojazd (zł netto / km)</label>
+              <input id="cfg-km-rate" type="number" step="0.1" value="2.50" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#0088CC] outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Domyślna marża na materiały (%)</label>
+              <input id="cfg-margin" type="number" step="1" value="25" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#0088CC] outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-[#0B2545]">Integracja z InsERT Subiekt API</h2>
+            <p class="text-xs text-slate-500">Parametry połączenia do pobierania faktur zakupu (FZ) i wystawiania faktur sprzedaży (FS).</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Wersja systemu</label>
+              <select id="cfg-subiekt-version" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-[#0088CC] outline-none">
+                <option value="Subiekt nexo PRO">Subiekt nexo PRO</option>
+                <option value="Subiekt GT">Subiekt GT</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Adres serwera API</label>
+              <input id="cfg-api-url" type="text" value="https://api.ckservice.local:8443/subiekt/v2" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-[#0088CC] outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Klucz API</label>
+            <input id="cfg-api-key" type="password" value="ins_live_98a76b5c4d3e2f1a" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-[#0088CC] outline-none" />
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-[#0088CC] hover:bg-[#0073AD] text-white text-sm font-semibold shadow-sm">Zapisz ustawienia</button>
+            <button onclick="testSubiektConnection()" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold">Testuj połączenie</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: SYMULATOR SKANERA -->
+  <div id="scanner-modal" class="hidden fixed inset-0 bg-[#0B2545]/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-[#0B2545]">Skaner dokumentów</h3>
+        <button onclick="closeScannerModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold leading-none">&times;</button>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Wybierz urządzenie</label>
+        <select id="scanner-device" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-[#0088CC] outline-none">
+          <option>Canon i-SENSYS MF655Cdw (Sieć)</option>
+          <option>Brother ADS-1700W (USB)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Symulowany dokument w podajniku</label>
+        <select id="scanner-sample" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-[#0088CC] outline-none">
+          <option value="SRV">Protokół SERWISOWY (SRV-2026-084)</option>
+          <option value="INS">Protokół INSTALACYJNY (INS-2026-112)</option>
+          <option value="NAP">Protokół NAPRAWCZY (NAP-2026-047)</option>
+        </select>
+      </div>
+
+      <!-- Podgląd animacji skanowania -->
+      <div id="scanner-preview-box" class="hidden relative h-44 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
+        <div class="text-center space-y-1 z-10">
+          <div class="text-xs font-bold text-slate-600">Skanowanie 300 DPI...</div>
+          <div id="scanner-percent" class="text-lg font-mono font-bold text-[#0088CC]">0%</div>
+        </div>
+        <div class="scan-line absolute left-0 right-0 h-1 bg-[#00A8E8] shadow-[0_0_15px_#00A8E8]"></div>
+      </div>
+
+      <div id="scanner-progress-wrap" class="hidden w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+        <div id="scanner-progress-bar" class="bg-[#0088CC] h-2.5 rounded-full transition-all duration-150" style="width: 0%"></div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeScannerModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Anuluj</button>
+        <button id="start-scan-btn" onclick="startScanningSimulation()" class="px-5 py-2 rounded-xl bg-[#0088CC] hover:bg-[#0073AD] text-white text-sm font-semibold">Rozpocznij skanowanie</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST POWIADOMIEŃ -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#0B2545] text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-[#133C70] flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-[#00A8E8]"></span>
+    <span id="toast-msg">Zapisano</span>
+  </div>
+
+  <script>
+    // === STAN APLIKACJI I USTAWIENIA ===
+    const settings = {
+      hourRate: 180,
+      kmRate: 2.50,
+      defaultMargin: 25,
+      subiektVersion: 'Subiekt nexo PRO'
+    };
+
+    // Przykładowe protokoły (biblioteka)
+    const SAMPLE_PROTOCOLS = {
+      SRV: {
+        qr: 'SRV-2026-084',
+        type: 'SERWIS',
+        date: '23.12.2026',
+        clientName: 'Jan Kowalski',
+        clientNip: '',
+        hours: 2,
+        km: 24,
+        notes: 'Wykonano czyszczenie parownika, dezynfekcję i sprawdzenie szczelności układu.',
+        materials: [
+          { name: 'Preparat do czyszczenia klimatyzacji 5L', qty: 1, unit: 'szt.', fz: 'FZ 42/12/2026', cost: 48.00 },
+          { name: 'Filtr powietrza uniwersalny', qty: 2, unit: 'szt.', fz: 'FZ 19/11/2026', cost: 16.50 }
+        ]
+      },
+      INS: {
+        qr: 'INS-2026-112',
+        type: 'INSTALACJA',
+        date: '22.12.2026',
+        clientName: 'Biuro Rachunkowe VECTRA Sp. z o.o.',
+        clientNip: '525-281-44-10',
+        hours: 6,
+        km: 38,
+        notes: 'Montaż klimatyzatora Split 3.5 kW w sali konferencyjnej. Próba ciśnieniowa OK.',
+        materials: [
+          { name: 'Klimatyzator Split 3.5 kW (jedn. wew. + zew.)', qty: 1, unit: 'kpl.', fz: 'FZ 88/12/2026', cost: 2450.00 },
+          { name: 'Rura miedziana izolowana 1/4 + 3/8', qty: 6, unit: 'mb', fz: 'FZ 42/12/2026', cost: 32.00 },
+          { name: 'Wspornik ścienny ocynkowany', qty: 1, unit: 'kpl.', fz: 'FZ 19/11/2026', cost: 65.00 }
+        ]
+      },
+      NAP: {
+        qr: 'NAP-2026-047',
+        type: 'NAPRAWA',
+        date: '21.12.2026',
+        clientName: 'Restauracja Pod Sosną',
+        clientNip: '712-309-11-88',
+        hours: 3,
+        km: 42,
+        notes: 'Wymieniono uszkodzony czujnik temperatury i uzupełniono czynnik R32.',
+        materials: [
+          { name: 'Czujnik temperatury NTC 10k', qty: 1, unit: 'szt.', fz: 'FZ 51/12/2026', cost: 54.00 },
+          { name: 'Czynnik chłodniczy R32', qty: 1.5, unit: 'kg', fz: 'FZ 33/11/2026', cost: 110.00 }
+        ]
+      }
+    };
+
+    const historyInvoices = [
+      { fs: 'FS 105/12/2026', qr: 'SRV-2026-079', client: 'Anna Nowak', type: 'SERWIS', gross: '518,40 zł' },
+      { fs: 'FS 106/12/2026', qr: 'INS-2026-109', client: 'Studio Projektowe Forma', type: 'INSTALACJA', gross: '4 821,60 zł' }
+    ];
+
+    let activeProtocol = null;
+    let pricingRows = [];
+    let currentStep = 1;
+    let scanZoom = 1;
+    let scanRotate = -1.2;
+
+    // === INICJALIZACJA ===
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHistory();
+    });
+
+    // === NAWIGACJA ZAKŁADKI ===
+    function switchTab(tabId) {
+      ['ksiegowosc', 'analityka', 'ustawienia'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabId);
+      });
+      document.querySelectorAll('.sidebar-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.classList.toggle('bg-[#0088CC]/20', isActive);
+        btn.classList.toggle('text-[#00A8E8]', isActive);
+        btn.classList.toggle('border-[#00A8E8]/40', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+        btn.classList.toggle('border-transparent', !isActive);
+      });
+      const labels = { ksiegowosc: 'Księgowość', analityka: 'Analityka biznesowa', ustawienia: 'Ustawienia' };
+      document.getElementById('header-badge').textContent = labels[tabId];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    // === WIZARD KROKÓW ===
+    function canJumpToStep(step) {
+      if (step === 1) return true;
+      if (!activeProtocol) return false;
+      if (step <= 3) return true;
+      return currentStep === 4;
+    }
+
+    function goToStep(step) {
+      currentStep = step;
+      [1, 2, 3, 4].forEach(s => {
+        document.getElementById('step-' + s).classList.toggle('hidden', s !== step);
+        const pill = document.getElementById('step-indicator-' + s);
+        const num = pill.querySelector('span');
+        if (s === step) {
+          pill.className = 'step-pill flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all bg-[#0088CC]/10 border-[#0088CC]/40 text-[#0B2545]';
+          num.className = 'w-7 h-7 rounded-full bg-[#0088CC] text-white text-xs font-bold flex items-center justify-center shrink-0';
+        } else if (s < step) {
+          pill.className = 'step-pill flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all bg-emerald-50 border-emerald-200 text-emerald-900';
+          num.className = 'w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0';
+        } else {
+          pill.className = 'step-pill flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all bg-white border-slate-200 text-slate-500';
+          num.className = 'w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0';
+        }
+      });
+    }
+
+    // === KROK 1: SKANER I WYBÓR ===
+    function openScannerModal() {
+      document.getElementById('scanner-modal').classList.remove('hidden');
+      document.getElementById('scanner-preview-box').classList.add('hidden');
+      document.getElementById('scanner-progress-wrap').classList.add('hidden');
+      document.getElementById('start-scan-btn').disabled = false;
+    }
+
+    function closeScannerModal() {
+      document.getElementById('scanner-modal').classList.add('hidden');
+    }
+
+    function startScanningSimulation() {
+      const sampleKey = document.getElementById('scanner-sample').value;
+      document.getElementById('start-scan-btn').disabled = true;
+      document.getElementById('scanner-preview-box').classList.remove('hidden');
+      document.getElementById('scanner-progress-wrap').classList.remove('hidden');
+      let progress = 0;
+      const timer = setInterval(() => {
+        progress += 10;
+        document.getElementById('scanner-progress-bar').style.width = progress + '%';
+        document.getElementById('scanner-percent').textContent = progress + '%';
+        if (progress >= 100) {
+          clearInterval(timer);
+          setTimeout(() => {
+            closeScannerModal();
+            selectSampleProtocol(sampleKey);
+            showToast('Zeskanowano protokół pomyślnie.');
+          }, 300);
+        }
+      }, 160);
+    }
+
+    function handleFileUpload(e) {
+      if (e.target.files && e.target.files[0]) {
+        selectSampleProtocol('SRV');
+        showToast('Zaimportowano plik: ' + e.target.files[0].name);
+      }
+    }
+
+    function selectSampleProtocol(key) {
+      activeProtocol = JSON.parse(JSON.stringify(SAMPLE_PROTOCOLS[key]));
+      scanZoom = 1;
+      scanRotate = -1.2;
+      renderStep2();
+      goToStep(2);
+    }
+
+    // === KROK 2: PODGLĄD SKANU I OCR ===
+    function renderStep2() {
+      const p = activeProtocol;
+      document.getElementById('ocr-qr-code').textContent = p.qr;
+      document.getElementById('ocr-date').textContent = p.date;
+      document.getElementById('ocr-client-name').value = p.clientName;
+      document.getElementById('ocr-client-nip').value = p.clientNip;
+      document.getElementById('ocr-type').value = p.type;
+      document.getElementById('ocr-hours').value = p.hours;
+      document.getElementById('ocr-km').value = p.km;
+      document.getElementById('ocr-notes').value = p.notes;
+
+      const badge = document.getElementById('ocr-badge-type');
+      badge.textContent = p.type;
+      badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold ' + (
+        p.type === 'SERWIS' ? 'bg-[#0088CC]/15 text-[#0088CC]' :
+        p.type === 'INSTALACJA' ? 'bg-[#133C70]/15 text-[#133C70]' :
+        'bg-rose-100 text-rose-700'
+      );
+
+      renderOcrMaterials();
+      renderScannedPaper();
+    }
+
+    function renderOcrMaterials() {
+      const tbody = document.getElementById('ocr-materials-tbody');
+      tbody.innerHTML = '';
+      activeProtocol.materials.forEach((m, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-2"><input type="text" value="${m.name}" onchange="activeProtocol.materials[${idx}].name = this.value" class="w-full px-2 py-1 rounded border border-slate-200 text-xs focus:border-[#0088CC] outline-none"/></td>
+          <td class="p-2"><input type="number" step="0.5" min="0" value="${m.qty}" onchange="activeProtocol.materials[${idx}].qty = parseFloat(this.value)||0" class="w-full px-2 py-1 rounded border border-slate-200 text-xs text-center outline-none"/></td>
+          <td class="p-2"><input type="text" value="${m.unit}" onchange="activeProtocol.materials[${idx}].unit = this.value" class="w-full px-2 py-1 rounded border border-slate-200 text-xs text-center outline-none"/></td>
+          <td class="p-2 text-center"><button onclick="removeOcrMaterial(${idx})" class="text-rose-500 hover:text-rose-700 font-bold">&times;</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addOcrMaterialRow() {
+      activeProtocol.materials.push({ name: 'Nowy materiał', qty: 1, unit: 'szt.', fz: 'FZ 42/12/2026', cost: 25 });
+      renderOcrMaterials();
+    }
+
+    function removeOcrMaterial(idx) {
+      activeProtocol.materials.splice(idx, 1);
+      renderOcrMaterials();
+    }
+
+    function renderScannedPaper() {
+      const p = activeProtocol;
+      const matRows = p.materials.map(m => `
+        <tr class="border-b border-slate-300">
+          <td class="py-1 font-handwriting text-lg">${m.name}</td>
+          <td class="py-1 text-center font-handwriting text-lg">${m.qty} ${m.unit}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('scanned-paper-container').innerHTML = `
+        <div class="flex justify-between items-start border-b-2 border-[#0B2545] pb-3 mb-4">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-widest text-[#0088CC]">CK Serwis — Klimatyzacja i Chłodnictwo</div>
+            <div class="text-base font-bold text-[#0B2545] mt-0.5">PROTOKÓŁ: ${p.type}</div>
+          </div>
+          <!-- Symboliczny kod QR SVG -->
+          <div class="text-right">
+            <svg class="w-12 h-12 ml-auto border border-[#0B2545] p-0.5 bg-white" viewBox="0 0 24 24" fill="#0B2545">
+              <path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm10-2h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v3h-2v-3zm4-4h2v5h-2v-5zm-2 5h4v2h-4v-2z"/>
+            </svg>
+            <div class="text-[9px] font-mono text-rose-600 font-semibold mt-0.5">${p.qr}</div>
+          </div>
+        </div>
+        <div class="space-y-1.5 text-xs mb-4">
+          <div><span class="font-semibold text-slate-600">Klient:</span> <span class="font-handwriting text-xl ml-1">${p.clientName}</span></div>
+          <div><span class="font-semibold text-slate-600">Data:</span> <span class="font-handwriting text-lg ml-1">${p.date}</span> &nbsp;|&nbsp; <span class="font-semibold text-slate-600">NIP:</span> <span class="font-handwriting text-lg ml-1">${p.clientNip || '—'}</span></div>
+        </div>
+        <table class="w-full text-xs mb-4 border-t border-slate-400">
+          <thead>
+            <tr class="text-left text-[10px] uppercase text-slate-500 border-b border-slate-400">
+              <th class="py-1">Zużyte materiały</th>
+              <th class="py-1 text-center w-20">Ilość</th>
+            </tr>
+          </thead>
+          <tbody>${matRows}</tbody>
+        </table>
+        <div class="grid grid-cols-2 gap-2 text-xs mb-4">
+          <div><span class="font-semibold text-slate-600">Czas pracy:</span> <span class="font-handwriting text-xl ml-1">${p.hours} rbh</span></div>
+          <div><span class="font-semibold text-slate-600">Dojazd:</span> <span class="font-handwriting text-xl ml-1">${p.km} km</span></div>
+        </div>
+        <div class="border-t border-slate-300 pt-2">
+          <div class="text-[10px] font-semibold uppercase text-slate-500">Uwagi technika:</div>
+          <div class="font-handwriting text-lg leading-snug mt-1">${p.notes}</div>
+        </div>
+      `;
+      applyScanTransform();
+    }
+
+    function adjustZoom(delta) {
+      scanZoom = Math.min(1.6, Math.max(0.7, scanZoom + delta));
+      applyScanTransform();
+    }
+
+    function rotateScan() {
+      scanRotate = (scanRotate + 90) % 360;
+      applyScanTransform();
+    }
+
+    function applyScanTransform() {
+      document.getElementById('scanned-paper-container').style.transform = `rotate(${scanRotate}deg) scale(${scanZoom})`;
+    }
+
+    // === KROK 3: WYCENA Z SUBIEKTA ===
+    function proceedToPricing() {
+      activeProtocol.clientName = document.getElementById('ocr-client-name').value;
+      activeProtocol.clientNip = document.getElementById('ocr-client-nip').value;
+      activeProtocol.type = document.getElementById('ocr-type').value;
+      activeProtocol.hours = parseFloat(document.getElementById('ocr-hours').value) || 0;
+      activeProtocol.km = parseFloat(document.getElementById('ocr-km').value) || 0;
+      activeProtocol.notes = document.getElementById('ocr-notes').value;
+
+      document.getElementById('pricing-vat').value = activeProtocol.clientNip.trim() ? '23' : '8';
+      document.getElementById('loading-subiekt-name').textContent = settings.subiektVersion;
+
+      goToStep(3);
+      document.getElementById('subiekt-loading').classList.remove('hidden');
+      document.getElementById('pricing-content').classList.add('hidden');
+
+      setTimeout(() => {
+        buildPricingRows();
+        renderPricingTable();
+        document.getElementById('subiekt-loading').classList.add('hidden');
+        document.getElementById('pricing-content').classList.remove('hidden');
+      }, 950);
+    }
+
+    function buildPricingRows() {
+      pricingRows = activeProtocol.materials.map(m => ({
+        name: m.name,
+        fz: m.fz || 'FZ 42/12/2026',
+        qty: m.qty,
+        cost: m.cost || 30,
+        margin: settings.defaultMargin
+      }));
+      pricingRows.push({
+        name: 'Roboczogodziny technika (usługa)',
+        fz: 'Stawka z ustawień',
+        qty: activeProtocol.hours,
+        cost: settings.hourRate,
+        margin: 0
+      });
+      pricingRows.push({
+        name: 'Dojazd / kilometrówka',
+        fz: 'Stawka z ustawień',
+        qty: activeProtocol.km,
+        cost: settings.kmRate,
+        margin: 0
+      });
+    }
+
+    function addPricingCustomRow() {
+      pricingRows.push({ name: 'Dodatkowa usługa / materiał', fz: 'Ręcznie', qty: 1, cost: 50, margin: settings.defaultMargin });
+      renderPricingTable();
+    }
+
+    function renderPricingTable() {
+      const tbody = document.getElementById('pricing-tbody');
+      tbody.innerHTML = '';
+      pricingRows.forEach((r, idx) => {
+        const sellNet = r.cost * (1 + r.margin / 100);
+        const totalNet = sellNet * r.qty;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 px-4"><input type="text" value="${r.name}" onchange="pricingRows[${idx}].name=this.value" class="w-full px-2 py-1 rounded border border-transparent hover:border-slate-300 focus:border-[#0088CC] text-xs font-medium outline-none"/></td>
+          <td class="py-2.5 px-3"><span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">${r.fz}</span></td>
+          <td class="py-2.5 px-2"><input type="number" step="0.5" min="0" value="${r.qty}" onchange="pricingRows[${idx}].qty=parseFloat(this.value)||0; renderPricingTable();" class="w-full px-1.5 py-1 rounded border border-slate-200 text-xs text-center outline-none"/></td>
+          <td class="py-2.5 px-2"><input type="number" step="1" min="0" value="${r.cost.toFixed(2)}" onchange="pricingRows[${idx}].cost=parseFloat(this.value)||0; renderPricingTable();" class="w-full px-1.5 py-1 rounded border border-slate-200 text-xs text-right outline-none"/></td>
+          <td class="py-2.5 px-2"><input type="number" step="1" min="0" value="${r.margin}" onchange="pricingRows[${idx}].margin=parseFloat(this.value)||0; renderPricingTable();" class="w-full px-1.5 py-1 rounded border border-slate-200 text-xs text-center outline-none"/></td>
+          <td class="py-2.5 px-3 text-right text-xs font-medium text-slate-700">${formatPLN(sellNet)}</td>
+          <td class="py-2.5 px-4 text-right text-xs font-bold text-[#0B2545]">${formatPLN(totalNet)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      recalculateTotals();
+    }
+
+    function recalculateTotals() {
+      const vatRate = parseFloat(document.getElementById('pricing-vat').value) || 8;
+      let sumCost = 0;
+      let sumNet = 0;
+      pricingRows.forEach(r => {
+        const isServiceRate = r.fz === 'Stawka z ustawień';
+        if (!isServiceRate) sumCost += r.cost * r.qty;
+        sumNet += (r.cost * (1 + r.margin / 100)) * r.qty;
+      });
+      const profit = sumNet - sumCost;
+      const vatVal = sumNet * (vatRate / 100);
+      const gross = sumNet + vatVal;
+
+      document.getElementById('sum-cost').textContent = formatPLN(sumCost);
+      document.getElementById('sum-profit').textContent = formatPLN(profit);
+      document.getElementById('sum-net').textContent = formatPLN(sumNet);
+      document.getElementById('sum-vat-rate').textContent = vatRate;
+      document.getElementById('sum-vat').textContent = formatPLN(vatVal);
+      document.getElementById('sum-gross').textContent = formatPLN(gross);
+    }
+
+    function formatPLN(val) {
+      return val.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+    }
+
+    // === KROK 4: WYSYŁKA DO SUBIEKTA ===
+    function sendToSubiekt() {
+      goToStep(4);
+      document.getElementById('send-loading').classList.remove('hidden');
+      document.getElementById('send-success').classList.add('hidden');
+
+      setTimeout(() => {
+        const fsNum = `FS ${107 + historyInvoices.length}/12/2026`;
+        const grossStr = document.getElementById('sum-gross').textContent;
+        document.getElementById('final-fs-number').textContent = fsNum;
+        document.getElementById('final-qr-code').textContent = activeProtocol.qr;
+        document.getElementById('final-gross').textContent = grossStr;
+
+        const payload = {
+          firma: 'CK Serwis',
+          system: settings.subiektVersion,
+          typ_dokumentu: 'FS',
+          numer: fsNum,
+          protokol_qr: activeProtocol.qr,
+          kontrahent: { nazwa: activeProtocol.clientName, nip: activeProtocol.clientNip || null },
+          pozycje: pricingRows.map(r => ({
+            nazwa: r.name,
+            ilosc: r.qty,
+            cena_netto: Number((r.cost * (1 + r.margin / 100)).toFixed(2))
+          })),
+          status: 'ZAPISANO_OK'
+        };
+        document.getElementById('api-json-preview').textContent = JSON.stringify(payload, null, 2);
+
+        historyInvoices.unshift({
+          fs: fsNum,
+          qr: activeProtocol.qr,
+          client: activeProtocol.clientName,
+          type: activeProtocol.type,
+          gross: grossStr
+        });
+        renderHistory();
+
+        document.getElementById('send-loading').classList.add('hidden');
+        document.getElementById('send-success').classList.remove('hidden');
+      }, 1000);
+    }
+
+    function resetAndNewProtocol() {
+      activeProtocol = null;
+      goToStep(1);
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById('history-tbody');
+      tbody.innerHTML = historyInvoices.map(item => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 pr-4 font-semibold text-[#0B2545]">${item.fs}</td>
+          <td class="py-2.5 pr-4 font-mono text-xs text-slate-500">${item.qr}</td>
+          <td class="py-2.5 pr-4 text-slate-700">${item.client}</td>
+          <td class="py-2.5 pr-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#0088CC]/10 text-[#0088CC]">${item.type}</span></td>
+          <td class="py-2.5 text-right font-bold text-[#0B2545]">${item.gross}</td>
+        </tr>
+      `).join('');
+    }
+
+    // === USTAWIENIA ===
+    function saveSettings() {
+      settings.hourRate = parseFloat(document.getElementById('cfg-hour-rate').value) || 180;
+      settings.kmRate = parseFloat(document.getElementById('cfg-km-rate').value) || 2.50;
+      settings.defaultMargin = parseFloat(document.getElementById('cfg-margin').value) || 25;
+      settings.subiektVersion = document.getElementById('cfg-subiekt-version').value;
+      document.getElementById('subiekt-status-label').textContent = `${settings.subiektVersion}: Połączono`;
+      showToast('Ustawienia zapisane i aktywne w kalkulacjach.');
+    }
+
+    function testSubiektConnection() {
+      const ver = document.getElementById('cfg-subiekt-version').value;
+      showToast(`Połączenie z API ${ver} poprawne (HTTP 200 OK).`);
+    }
+  </script>
+</body>
+</html>
